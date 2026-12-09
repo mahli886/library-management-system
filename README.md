@@ -39,10 +39,39 @@ This normalized relational structure makes the database easier to maintain and e
 
 Prisma migrations manage the PostgreSQL database schema.
 
-The seed script (`api/prisma/seed.ts`) inserts:
+The initial migration creates the User, Genre, and Book tables, including the foreign key relationship between Book and Genre.
 
-- 4 genres
-- 16 books distributed across the genres
+The seed script (`prisma/seed.ts`) inserts four genres and sixteen books distributed across the genres.
+
+To set up the database:
+
+1. Create an `.env` file in the `api` directory and configure your PostgreSQL connection.
+2. Install the project dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Generate the Prisma Client:
+
+   ```bash
+   npx prisma generate
+   ```
+
+4. Apply the database migration:
+
+   ```bash
+   npx prisma migrate deploy
+   ```
+
+5. Seed the database:
+
+   ```bash
+   npx prisma db seed
+   ```
+
+The seed script uses `upsert` operations to avoid creating duplicate genres and books when executed multiple times.
+
 
 ## Environment Setup
 

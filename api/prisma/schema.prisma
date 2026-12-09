@@ -1,10 +1,12 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
 enum Role {
   PATRON
   LIBRARIAN
@@ -34,6 +36,7 @@ model Book {
   author        String
   isbn          String   @unique
   publishedYear Int?
+  totalCopies   Int      @default(1)
   available     Boolean  @default(true)
 
   genreId       Int
