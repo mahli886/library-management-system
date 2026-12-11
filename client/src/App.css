@@ -1,30 +1,122 @@
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+}
+
 #root {
   width: 100%;
   min-height: 100vh;
 }
 
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* =====================================
+   NAVBAR
+===================================== */
+
+.navbar {
+  width: 100%;
+  min-height: 75px;
+  background: #172554;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6%;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-brand {
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.navbar-links a {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.navbar-links a:hover {
+  color: #93c5fd;
+}
+
+.reading-list-count {
+  background: #2563eb;
+  color: white;
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.navbar-links a[href="/login"] {
+  border: 1px solid #93c5fd;
+  padding: 9px 17px;
+  border-radius: 7px;
+}
+
+.navbar-links a[href="/register"] {
+  background: #2563eb;
+  color: white;
+  padding: 10px 17px;
+  border-radius: 7px;
+}
+
+.navbar-links a[href="/register"]:hover {
+  background: #1d4ed8;
+}
+
+/* =====================================
+   HOMEPAGE / CATALOGUE
+===================================== */
+
 .catalog {
   max-width: 1200px;
   margin: auto;
-  padding: 30px 20px;
+  padding: 35px 20px;
 }
 
 .catalog-header {
-  background: #172554;
+  background: linear-gradient(135deg, #172554, #1e40af);
   color: white;
-  padding: 45px 30px;
-  border-radius: 12px;
-  margin-bottom: 30px;
+  padding: 55px 30px;
+  border-radius: 14px;
+  margin-bottom: 35px;
   text-align: center;
 }
 
 .catalog-header h1 {
-  font-size: 36px;
-  margin-bottom: 10px;
+  font-size: 38px;
+  margin-bottom: 12px;
 }
 
 .catalog-header p {
   color: #dbeafe;
+  font-size: 17px;
 }
 
 .catalog-controls {
@@ -36,7 +128,7 @@
 
 .search-input,
 .catalog-controls select {
-  padding: 13px;
+  padding: 14px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   font-size: 15px;
@@ -51,6 +143,10 @@
 .catalog-controls select {
   min-width: 150px;
 }
+
+/* =====================================
+   BOOK GRID
+===================================== */
 
 .book-grid {
   display: grid;
@@ -107,6 +203,24 @@
   background: #1d4ed8;
 }
 
+.book-info button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.book-info button:hover {
+  background: #1d4ed8;
+}
+
+/* =====================================
+   BOOK DETAILS
+===================================== */
+
 .book-detail {
   max-width: 750px;
   margin: 50px auto;
@@ -121,7 +235,7 @@
   margin: 25px 0;
 }
 
-.detail-information p {
+.book-detail p {
   margin: 18px 0;
   color: #475569;
 }
@@ -131,10 +245,197 @@
   text-decoration: none;
 }
 
+.book-detail button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.book-detail button:hover {
+  background: #1d4ed8;
+}
+
+/* =====================================
+   LOGIN AND REGISTER
+===================================== */
+
+.auth-container {
+  min-height: calc(100vh - 75px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe, #f8fafc);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(23, 37, 84, 0.12);
+}
+
+.auth-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  border-radius: 18px;
+  font-size: 32px;
+}
+
+.auth-card h1 {
+  text-align: center;
+  color: #172554;
+  font-size: 29px;
+  margin: 0 0 10px;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.form-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-card form button {
+  width: 100%;
+  padding: 15px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.2s;
+}
+
+.auth-card form button:hover {
+  background: #1d4ed8;
+}
+
+.auth-card form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  margin-top: 25px;
+}
+
+.auth-footer a {
+  color: #2563eb;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+.back-home {
+  display: block;
+  text-align: center;
+  margin-top: 22px;
+  color: #64748b;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back-home:hover {
+  color: #2563eb;
+}
+
+.auth-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.auth-success {
+  color: #15803d;
+  background: #f0fdf4;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+/* =====================================
+   ERROR MESSAGES
+===================================== */
+
 .error {
   color: #dc2626;
   text-align: center;
   padding: 20px;
+}
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 750px) {
+  .navbar {
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .navbar-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .navbar-links a {
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -149,5 +450,242 @@
   .search-input,
   .catalog-controls select {
     width: 100%;
+  }
+
+  .book-detail {
+    margin: 20px;
+    padding: 22px;
+  }
+}
+
+@media (max-width: 500px) {
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .auth-card h1 {
+    font-size: 25px;
+  }
+}
+/* READING LIST */
+
+.reading-list-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reading-list-count {
+  background: #2563eb;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.empty-reading-list {
+  background: white;
+  padding: 50px 20px;
+  text-align: center;
+  border-radius: 12px;
+}
+
+.empty-reading-list p {
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+.reading-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.clear-list-button,
+.remove-book-button {
+  background: #dc2626;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.clear-list-button:hover,
+.remove-book-button:hover {
+  background: #b91c1c;
+}
+
+.remove-book-button {
+  display: block;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .reading-list-heading {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+}
+/* BOOKING PAGE */
+
+.booking-page {
+  min-height: 100vh;
+  padding: 55px 20px;
+  background: #f4f7fb;
+}
+
+.booking-wrapper {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.booking-intro {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.booking-icon {
+  display: inline-flex;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.booking-intro h1 {
+  color: #172554;
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.booking-intro p {
+  color: #64748b;
+  line-height: 1.7;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.booking-card {
+  background: white;
+  padding: 35px;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.07);
+}
+
+.booking-card-heading {
+  margin-bottom: 28px;
+}
+
+.booking-card-heading h2 {
+  color: #172554;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.booking-card-heading p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.booking-form .form-group {
+  margin-bottom: 22px;
+}
+
+.booking-form label {
+  display: block;
+  color: #334155;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.booking-form input,
+.booking-form select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  background: #fff;
+  color: #334155;
+  font-size: 15px;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.booking-form input:focus,
+.booking-form select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.booking-time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.booking-submit {
+  width: 100%;
+  padding: 15px;
+  margin-top: 8px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.booking-submit:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.booking-error,
+.booking-success {
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.booking-error {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.booking-success {
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.booking-note {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .booking-page {
+    padding: 35px 15px;
+  }
+
+  .booking-card {
+    padding: 23px;
+  }
+
+  .booking-intro h1 {
+    font-size: 26px;
+  }
+
+  .booking-time-row {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }
