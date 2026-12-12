@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  // Create genres
   const genres = [
     { name: 'Fiction', description: 'Fictional stories and novels' },
     { name: 'Science', description: 'Science and scientific knowledge' },
@@ -22,6 +23,7 @@ async function main() {
     createdGenres[genre.name] = result.id;
   }
 
+  // Create books
   const books = [
     { title: 'Things Fall Apart', author: 'Chinua Achebe', isbn: '9780001', genre: 'Fiction' },
     { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '9780002', genre: 'Fiction' },
@@ -60,9 +62,38 @@ async function main() {
     });
   }
 
+  // Create library spaces
+  const spaces = [
+    {
+      name: 'Study Room',
+      description: 'A quiet room for individual studying.',
+    },
+    {
+      name: 'Meeting Room',
+      description: 'A space for group discussions and meetings.',
+    },
+    {
+      name: 'Reading Area',
+      description: 'A comfortable area for reading.',
+    },
+    {
+      name: 'Computer Lab',
+      description: 'A room equipped with computers for learning.',
+    },
+  ];
+
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: { description: space.description },
+      create: space,
+    });
+  }
+
   console.log('Database seeded successfully!');
   console.log(`Genres: ${genres.length}`);
   console.log(`Books: ${books.length}`);
+  console.log(`Library spaces: ${spaces.length}`);
 }
 
 main()
