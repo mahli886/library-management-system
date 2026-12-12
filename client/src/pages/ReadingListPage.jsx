@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext';
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 function ReadingListPage() {
   const { readingList, removeBook, clearList } = useReadingList();
 
@@ -19,7 +21,7 @@ function ReadingListPage() {
 
       try {
         const response = await fetch(
-          'http://localhost:3000/borrow-requests/my-requests',
+          `${API_URL}/borrow-requests/my-requests`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -32,7 +34,6 @@ function ReadingListPage() {
         }
 
         const requests = await response.json();
-
         const statuses = {};
 
         requests.forEach((request) => {
@@ -67,7 +68,7 @@ function ReadingListPage() {
       }
 
       const response = await fetch(
-        'http://localhost:3000/borrow-requests',
+        `${API_URL}/borrow-requests`,
         {
           method: 'POST',
           headers: {
@@ -103,7 +104,6 @@ function ReadingListPage() {
     }
   };
 
-  // Display the correct button label
   const getButtonLabel = (status) => {
     switch (status) {
       case 'PENDING':
