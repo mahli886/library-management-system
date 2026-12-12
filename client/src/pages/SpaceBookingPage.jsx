@@ -11,10 +11,30 @@ function getLocalDate() {
   return `${year}-${month}-${day}`;
 }
 
+function getBookingMessage(status) {
+  switch (status) {
+    case 'PENDING':
+      return 'Your request has been submitted and is awaiting librarian confirmation.';
+
+    case 'CONFIRMED':
+      return 'Your booking has been confirmed by the librarian.';
+
+    case 'CANCELLED':
+      return 'Your booking has been cancelled by the librarian.';
+
+    default:
+      return 'Booking status is being updated.';
+  }
+}
+
 function SpaceBookingPage() {
   const [spaces, setSpaces] = useState([]);
   const [spacesLoading, setSpacesLoading] = useState(true);
   const [loading, setLoading] = useState(false);
+
+  const [bookings, setBookings] = useState([]);
+  const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [bookingsError, setBookingsError] = useState('');
 
   const [formData, setFormData] = useState({
     space: '',
@@ -26,6 +46,34 @@ function SpaceBookingPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  async function loadMyBookings(token) {
+    try {
+      setBookingsError('');
+
+      const response = await fetch(
+        `${API_URL}/bookings/my-bookings`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Unable to load your booking history.');
+      }
+
+      const data = await response.json();
+      setBookings(data);
+    } catch (err) {
+      setBookingsError(
+        err.message || 'Unable to load your booking history.'
+      );
+    } finally {
+      setBookingsLoading(false);
+    }
+  }
+
   useEffect(() => {
     async function loadSpaces() {
       const token = localStorage.getItem('token');
@@ -33,6 +81,7 @@ function SpaceBookingPage() {
       if (!token) {
         setError('Please log in to view available spaces.');
         setSpacesLoading(false);
+        setBookingsLoading(false);
         return;
       }
 
@@ -56,7 +105,13 @@ function SpaceBookingPage() {
       }
     }
 
+    const token = localStorage.getItem('token');
+
     loadSpaces();
+
+    if (token) {
+      loadMyBookings(token);
+    }
   }, []);
 
   function handleChange(event) {
@@ -132,6 +187,8 @@ function SpaceBookingPage() {
         startTime: '',
         endTime: '',
       });
+
+      await loadMyBookings(token);
     } catch (err) {
       setError(
         err.message || 'Something went wrong. Please try again.'
@@ -257,6 +314,67 @@ function SpaceBookingPage() {
             💡 Please check your booking details before submitting.
             Your request will await librarian confirmation.
           </div>
+        </div>
+
+        <div className="booking-card my-bookings-section">
+          <div className="booking-card-heading">
+            <h2>My Space Bookings</h2>
+            <p>
+              Check your booking requests and see the latest updates
+              from the librarian.
+            </p>
+          </div>
+
+          {bookingsLoading ? (
+            <p>Loading your bookings...</p>
+          ) : bookingsError ? (
+            <div className="booking-error" role="alert">
+              {bookingsError}
+            </div>
+          ) : bookings.length === 0 ? (
+            <p>You have not made any space bookings yet.</p>
+          ) : (
+            <div className="my-bookings-list">
+              {bookings.map((booking) => (
+                <div
+                  className="my-booking-item"
+                  key={booking.id}
+                >
+                  <h3>
+                    {booking.space?.name || 'Library Space'}
+                  </h3>
+
+                  <p>
+                    <strong>Date:</strong>{' '}
+                    {new Date(booking.startTime).toLocaleDateString()}
+                  </p>
+
+                  <p>
+                    <strong>Start:</strong>{' '}
+                    {new Date(booking.startTime).toLocaleTimeString()}
+                  </p>
+
+                  <p>
+                    <strong>End:</strong>{' '}
+                    {new Date(booking.endTime).toLocaleTimeString()}
+                  </p>
+
+                  <p>
+                    <strong>Status:</strong>{' '}
+                    <span
+                      className={`booking-status ${booking.status?.toLowerCase()}`}
+                    >
+                      {booking.status}
+                    </span>
+                  </p>
+
+                  <p className="booking-status-message" role="status">
+                    {getBookingMessage(booking.status)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

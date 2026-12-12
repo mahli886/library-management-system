@@ -74,6 +74,21 @@ export class BookingsService {
     });
   }
 
+  // Patrons view only their own bookings
+  async findMine(userId: number) {
+    return this.prisma.booking.findMany({
+      where: {
+        userId,
+      },
+      include: {
+        space: true,
+      },
+      orderBy: {
+        startTime: 'desc',
+      },
+    });
+  }
+
   // Librarians view all bookings
   async findAll() {
     return this.prisma.booking.findMany({

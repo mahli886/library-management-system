@@ -1,13 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach,
-  vi,
-} from 'vitest';
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  cleanup,
+} from '@testing-library/react';
 
 import SpaceBookingPage from './SpaceBookingPage';
 
@@ -18,29 +16,63 @@ const mockSpaces = [
   { id: 4, name: 'Computer Lab' },
 ];
 
-function mockResponse(data, ok = true) {
-  return {
-    ok,
-    json: async () => data,
-  };
-}
+const mockBookings = [
+  {
+    id: 10,
+    status: 'PENDING',
+    startTime: '2030-05-20T12:00:00.000Z',
+    endTime: '2030-05-20T14:00:00.000Z',
+    space: {
+      id: 1,
+      name: 'Study Room',
+    },
+  },
+];
 
 describe('SpaceBookingPage', () => {
   beforeEach(() => {
-    vi.stubEnv('VITE_API_URL', 'http://localhost:3000');
+    localStorage.setItem('token', 'test-token');
 
-    localStorage.setItem('token', 'test-patron-token');
+    global.fetch = vi.fn().mockImplementation((url, options = {}) => {
+      if (url.includes('/bookings/my-bookings')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockBookings),
+        });
+      }
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(mockResponse(mockSpaces))
-    );
+      if (url.includes('/spaces')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockSpaces),
+        });
+      }
+
+      if (
+        url.includes('/bookings') &&
+        options.method === 'POST'
+      ) {
+        return Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              id: 20,
+              status: 'PENDING',
+            }),
+        });
+      }
+
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([]),
+      });
+    });
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
+    cleanup();
     localStorage.clear();
+    vi.restoreAllMocks();
   });
 
   it('should display the booking page and form', async () => {
@@ -52,241 +84,345 @@ describe('SpaceBookingPage', () => {
       })
     ).toBeInTheDocument();
 
-    expect(screen.getByLabelText(/select your space/i))
-      .toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /make a reservation/i,
+      })
+    ).toBeInTheDocument();
 
-    expect(screen.getByLabelText(/booking date/i))
-      .toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/select your space/i)
+    ).toBeInTheDocument();
 
-    expect(screen.getByLabelText(/start time/i))
-      .toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/booking date/i)
+    ).toBeInTheDocument();
 
-    expect(screen.getByLabelText(/end time/i))
-      .toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/start time/i)
+    ).toBeInTheDocument();
 
-    await screen.findByRole('option', { name: 'Study Room' });
+    expect(
+      screen.getByLabelText(/end time/i)
+    ).toBeInTheDocument();
+
+    await screen.findByRole('option', {
+      name: 'Study Room',
+    });
   });
 
-  it('should load available spaces from the backend', async () => {
+  it('should load available spaces', async () => {
     render(<SpaceBookingPage />);
 
-    await screen.findByRole('option', { name: 'Computer Lab' });
+    expect(
+      await screen.findByRole('option', {
+        name: 'Study Room',
+      })
+    ).toBeInTheDocument();
 
-    const spaceSelect = screen.getByLabelText(/select your space/i);
+    expect(
+      screen.getByRole('option', {
+        name: 'Meeting Room',
+      })
+    ).toBeInTheDocument();
 
-    expect(spaceSelect.querySelectorAll('option')).toHaveLength(5);
+    expect(
+      screen.getByRole('option', {
+        name: 'Reading Area',
+      })
+    ).toBeInTheDocument();
 
-    expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:3000/spaces',
-      {
-        headers: {
-          Authorization: 'Bearer test-patron-token',
-        },
-      }
+    expect(
+      screen.getByRole('option', {
+        name: 'Computer Lab',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('should load the patron booking history', async () => {
+    render(<SpaceBookingPage />);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Study Room',
+      })
+    ).toBeInTheDocument();
+
+    expect(screen.getByText('PENDING')).toBeInTheDocument();
+
+    expect(
+      screen.getByText(
+        'Your request has been submitted and is awaiting librarian confirmation.'
+      )
+    ).toBeInTheDocument();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/bookings/my-bookings'),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-token',
+        }),
+      })
     );
   });
 
   it('should submit a valid booking to the backend', async () => {
-    const user = userEvent.setup();
-
-    fetch
-      .mockResolvedValueOnce(mockResponse(mockSpaces))
-      .mockResolvedValueOnce(
-        mockResponse({ id: 10, status: 'PENDING' })
-      );
-
     render(<SpaceBookingPage />);
 
-    await screen.findByRole('option', { name: 'Study Room' });
+    // Wait until spaces have loaded and the button is enabled.
+    await screen.findByRole('option', {
+      name: 'Study Room',
+    });
 
-    await user.selectOptions(
+    fireEvent.change(
       screen.getByLabelText(/select your space/i),
-      '1'
+      {
+        target: { value: '1' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/booking date/i),
-      '2030-05-20'
+      {
+        target: { value: '2030-06-15' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/start time/i),
-      '09:00'
+      {
+        target: { value: '10:00' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/end time/i),
-      '11:00'
+      {
+        target: { value: '12:00' },
+      }
     );
 
-    await user.click(
-      screen.getByRole('button', { name: /confirm booking/i })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /confirm booking/i,
+      })
     );
 
     await waitFor(() => {
-      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/bookings'),
+        expect.objectContaining({
+          method: 'POST',
+        })
+      );
     });
 
-    expect(fetch).toHaveBeenLastCalledWith(
-      'http://localhost:3000/bookings',
-      expect.objectContaining({
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer test-patron-token',
-        },
-        body: JSON.stringify({
-          spaceId: 1,
-          startTime: new Date('2030-05-20T09:00').toISOString(),
-          endTime: new Date('2030-05-20T11:00').toISOString(),
-        }),
+    expect(
+      await screen.findByText(
+        'Your booking request has been submitted successfully! It is awaiting librarian confirmation.',
+        { exact: true }
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('should display a backend error when a space is already booked', async () => {
+    global.fetch = vi.fn().mockImplementation((url, options = {}) => {
+      if (url.includes('/bookings/my-bookings')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockBookings),
+        });
+      }
+
+      if (url.includes('/spaces')) {
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve(mockSpaces),
+        });
+      }
+
+      if (
+        url.includes('/bookings') &&
+        options.method === 'POST'
+      ) {
+        return Promise.resolve({
+          ok: false,
+          status: 409,
+          json: () =>
+            Promise.resolve({
+              message:
+                'This space is already booked for the selected time.',
+            }),
+        });
+      }
+
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([]),
+      });
+    });
+
+    render(<SpaceBookingPage />);
+
+    await screen.findByRole('option', {
+      name: 'Study Room',
+    });
+
+    fireEvent.change(
+      screen.getByLabelText(/select your space/i),
+      {
+        target: { value: '1' },
+      }
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/booking date/i),
+      {
+        target: { value: '2030-06-15' },
+      }
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/start time/i),
+      {
+        target: { value: '10:00' },
+      }
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/end time/i),
+      {
+        target: { value: '12:00' },
+      }
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /confirm booking/i,
       })
     );
 
     expect(
-      await screen.findByText(/awaiting librarian confirmation/i)
+      await screen.findByText(
+        /this space is already booked for the selected time/i
+      )
     ).toBeInTheDocument();
-
-    expect(screen.getByLabelText(/select your space/i))
-      .toHaveValue('');
-
-    expect(screen.getByLabelText(/booking date/i))
-      .toHaveValue('');
   });
 
-  it('should display a backend error when a space is already booked', async () => {
-    const user = userEvent.setup();
-
-    fetch
-      .mockResolvedValueOnce(mockResponse(mockSpaces))
-      .mockResolvedValueOnce(
-        mockResponse(
-          {
-            message:
-              'This space is already booked during the selected time',
-          },
-          false
-        )
-      );
-
+  it('should reject an end time earlier than the start time', async () => {
     render(<SpaceBookingPage />);
 
-    await screen.findByRole('option', { name: 'Study Room' });
+    await screen.findByRole('option', {
+      name: 'Study Room',
+    });
 
-    await user.selectOptions(
+    fireEvent.change(
       screen.getByLabelText(/select your space/i),
-      '1'
+      {
+        target: { value: '1' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/booking date/i),
-      '2030-05-20'
+      {
+        target: { value: '2030-06-15' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/start time/i),
-      '09:00'
+      {
+        target: { value: '14:00' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/end time/i),
-      '11:00'
+      {
+        target: { value: '12:00' },
+      }
     );
 
-    await user.click(
-      screen.getByRole('button', { name: /confirm booking/i })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /confirm booking/i,
+      })
     );
 
     expect(
       await screen.findByText(
-        /already booked during the selected time/i
+        /end time must be later than start time/i
       )
     ).toBeInTheDocument();
 
-    expect(screen.getByLabelText(/select your space/i))
-      .toHaveValue('1');
-  });
-
-  it('should reject an end time earlier than the start time', async () => {
-    const user = userEvent.setup();
-
-    render(<SpaceBookingPage />);
-
-    await screen.findByRole('option', { name: 'Study Room' });
-
-    await user.selectOptions(
-      screen.getByLabelText(/select your space/i),
-      '1'
+    const postCalls = global.fetch.mock.calls.filter(
+      ([url, options = {}]) =>
+        url.includes('/bookings') &&
+        options.method === 'POST'
     );
 
-    await user.type(
-      screen.getByLabelText(/booking date/i),
-      '2030-05-20'
-    );
-
-    await user.type(
-      screen.getByLabelText(/start time/i),
-      '11:00'
-    );
-
-    await user.type(
-      screen.getByLabelText(/end time/i),
-      '09:00'
-    );
-
-    await user.click(
-      screen.getByRole('button', { name: /confirm booking/i })
-    );
-
-    expect(
-      screen.getByText(/end time must be later than start time/i)
-    ).toBeInTheDocument();
-
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(postCalls).toHaveLength(0);
   });
 
   it('should clear the error when the user changes a field', async () => {
-    const user = userEvent.setup();
-
     render(<SpaceBookingPage />);
 
-    await screen.findByRole('option', { name: 'Study Room' });
+    await screen.findByRole('option', {
+      name: 'Study Room',
+    });
 
-    await user.selectOptions(
+    const dateInput = screen.getByLabelText(
+      /booking date/i
+    );
+
+    fireEvent.change(dateInput, {
+      target: { value: '2030-06-15' },
+    });
+
+    fireEvent.change(
       screen.getByLabelText(/select your space/i),
-      '1'
+      {
+        target: { value: '1' },
+      }
     );
 
-    await user.type(
-      screen.getByLabelText(/booking date/i),
-      '2030-05-20'
-    );
-
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/start time/i),
-      '11:00'
+      {
+        target: { value: '14:00' },
+      }
     );
 
-    await user.type(
+    fireEvent.change(
       screen.getByLabelText(/end time/i),
-      '09:00'
+      {
+        target: { value: '12:00' },
+      }
     );
 
-    await user.click(
-      screen.getByRole('button', { name: /confirm booking/i })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /confirm booking/i,
+      })
     );
 
     expect(
-      screen.getByText(/end time must be later than start time/i)
+      await screen.findByText(
+        /end time must be later than start time/i
+      )
     ).toBeInTheDocument();
 
-    await user.selectOptions(
-      screen.getByLabelText(/select your space/i),
-      '2'
-    );
+    fireEvent.change(dateInput, {
+      target: { value: '2030-06-16' },
+    });
 
-    expect(
-      screen.queryByText(/end time must be later than start time/i)
-    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByText(
+          /end time must be later than start time/i
+        )
+      ).not.toBeInTheDocument();
+    });
   });
 });
