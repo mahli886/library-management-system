@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import SpaceBookingPage from './pages/SpaceBookingPage';
 import ReadingListPage from './pages/ReadingListPage';
+import LibrarianDashboard from './pages/LibrarianDashboard';
 
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
@@ -30,6 +31,15 @@ function App() {
           element={
             <ProtectedRoute>
               <SpaceBookingPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/librarian"
+          element={
+            <ProtectedRoute requiredRole="LIBRARIAN">
+              <LibrarianDashboard />
             </ProtectedRoute>
           }
         />

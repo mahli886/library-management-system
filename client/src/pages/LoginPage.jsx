@@ -44,7 +44,11 @@ function LoginPage() {
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('user', JSON.stringify(data.user));
 
-      navigate('/');
+      if (data.user.role === 'LIBRARIAN') {
+  navigate('/librarian');
+} else {
+  navigate('/');
+}
     } catch (err) {
       setError(err.message || 'Unable to connect to the server.');
     } finally {
