@@ -59,17 +59,18 @@ describe('Books (e2e)', () => {
   }, 30000);
 
   afterAll(async () => {
-    if (prisma) {
+  try {
+    if (prisma && app) {
       await prisma.user.deleteMany({
         where: { email: testUser.email },
       });
     }
-
+  } finally {
     if (app) {
       await app.close();
     }
-  }, 30000);
-
+  }
+}, 30000);
   it('should retrieve all books', async () => {
     const response = await request(app.getHttpServer())
       .get('/books')

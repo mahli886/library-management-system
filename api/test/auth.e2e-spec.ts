@@ -38,14 +38,18 @@ describe('Authentication (e2e)', () => {
   });
 
   afterAll(async () => {
-    // Remove the temporary test account.
-    await prisma.user.deleteMany({
-      where: { email: testUser.email },
-    });
-
-    await app.close();
-  });
-
+  try {
+    if (prisma) {
+      await prisma.user.deleteMany({
+        where: { email: testUser.email },
+      });
+    }
+  } finally {
+    if (app) {
+      await app.close();
+    }
+  }
+}, 30000);
   it('should register a new user', async () => {
     const response = await request(app.getHttpServer())
       .post('/auth/register')
