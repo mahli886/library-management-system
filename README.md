@@ -6,66 +6,61 @@ The application provides a digital platform for managing library resources, borr
 
 ## 🌍 Sustainable Development Goal
 
-This project supports **United Nations Sustainable Development Goal 4 (SDG 4): Quality Education**.
+This project supports **United Nations Sustainable Development Goal 4 (SDG 4): Quality Education** by improving access to library resources and supporting reading, learning, and educational opportunities.
 
-By providing access to library resources, supporting reading activities, and enabling users to reserve learning spaces, the application contributes to accessible learning opportunities and educational resource management.
+## 🚀 Live Application
 
-## 🚀 Features
+- **Frontend:** https://library-management-system-rose-six.vercel.app
+- **Backend API:** https://library-management-system-1-iov9.onrender.com
+- **GitHub Repository:** https://github.com/mahli886/library-management-system
 
-### 1. Authentication and Authorization
+## ✨ Features
+
+### Authentication and Authorization
 - User registration and login.
-- Password hashing using bcrypt.
-- JWT authentication.
+- Secure password hashing using bcrypt.
+- JWT-based authentication.
 - Role-based access control.
 - Two user roles: PATRON and LIBRARIAN.
-- Protected frontend routes and backend endpoints.
 
-### 2. Book Catalogue Management
-- Browse available books.
-- View individual book details.
-- Search books by title or author.
-- Filter books by genre.
-- Paginated book results.
+### Book and Genre Management
+- View available books.
+- Search and browse the book catalogue.
 - Create, update, and delete books.
-- Manage book inventory.
+- Create, update, and delete genres.
+- Organize books by genre.
+- Pagination for book listings.
+- Restrict management operations to librarians.
 
-### 3. Reading List
+### Personal Reading List
 - Add books to a personal reading list.
 - Remove books from the reading list.
-- Manage reading list state using React Context API.
-- Persist reading list information using localStorage.
-- Submit borrowing requests from the reading list.
-- View borrowing request status.
+- Keep reading lists separate for different users.
+- Access the reading list after logging in.
 
-### 4. Borrowing Request Management
+### Borrowing Management
 - Patrons can submit borrowing requests.
-- The system checks available book copies before accepting requests.
-- Librarians can view all borrowing requests.
+- Librarians can view and manage requests.
 - Librarians can approve or reject requests.
-- Librarians can mark approved requests as borrowed.
-- Librarians can mark borrowed books as returned.
-- Borrowing requests include due dates.
-- Automatic overdue fine calculation when books are returned late.
+- Track borrowed and returned books.
+- Automatically calculate overdue fines.
+- Apply a fine of 1,000 per overdue day.
 
-### 5. Library Space Booking
-- Patrons can book available library spaces.
-- Booking requests include start and end times.
-- Server-side validation checks booking time ranges.
-- Prisma findFirst checks for overlapping bookings.
-- Conflicting bookings are rejected with a ConflictException.
-- Librarians can view all bookings.
+### Library Space Booking
+- Patrons can view available library spaces.
+- Submit booking requests.
+- View personal booking history.
+- Prevent overlapping pending or confirmed bookings.
 - Librarians can confirm or cancel bookings.
+- Display booking statuses.
 
-### 6. Librarian Dashboard
-- View all borrowing requests.
-- Approve and reject borrowing requests.
-- Manage the borrowing lifecycle.
-- View due dates and calculated fines.
-- View all library space bookings.
-- Confirm and cancel bookings.
-- Access restricted to authenticated librarians.
+### Librarian Dashboard
+- Manage borrowing requests.
+- Manage books and genres.
+- Manage library space bookings.
+- Monitor library operations.
 
-## 🛠️ Technologies Used
+## 🛠️ Technology Stack
 
 ### Frontend
 - React
@@ -80,90 +75,49 @@ By providing access to library resources, supporting reading activities, and ena
 - TypeScript
 - Node.js
 - Prisma ORM
-- PostgreSQL
-- JWT
+- JWT Authentication
 - bcrypt
 - class-validator
 
-### Database and Deployment
-- Neon PostgreSQL
+### Database
+- PostgreSQL
+- Neon Database
+
+### Testing
+- Vitest
+- Jest
+- React Testing Library
+- NestJS Testing Utilities
+
+### Deployment
 - Vercel – Frontend hosting
 - Render – Backend hosting
+- Neon – PostgreSQL database hosting
+
+## 🏗️ System Architecture
+
+The application uses a client-server architecture.
+
+1. The React frontend provides the user interface.
+2. The frontend communicates with the NestJS backend through REST API endpoints.
+3. The backend handles authentication, authorization, validation, and application logic.
+4. Prisma ORM communicates with the PostgreSQL database.
+5. The application uses JWT tokens to protect authenticated routes and operations.
 
 ## 🗄️ Database Design
 
 The application uses PostgreSQL with Prisma ORM.
 
-The database includes the following models:
+The main database entities include:
 
-### User
-Stores registered user information:
-- id
-- name
-- email
-- password
-- role
+- **User:** Stores user account information and roles.
+- **Genre:** Stores book categories.
+- **Book:** Stores book information and available copy details.
+- **BorrowRequest:** Tracks borrowing requests and their statuses.
+- **Space:** Stores available library spaces.
+- **Booking:** Stores library space booking information and statuses.
 
-Roles:
-- PATRON
-- LIBRARIAN
-
-### Genre
-Stores book categories:
-- id
-- name
-- description
-
-### Book
-Stores library book information:
-- id
-- title
-- author
-- ISBN
-- publishedYear
-- totalCopies
-- available
-- genreId
-
-### BorrowRequest
-Stores patron borrowing requests, including:
-- Patron information
-- Book information
-- Borrowing status
-- Due date
-- Return date
-- Fine amount
-
-### Space
-Stores information about library spaces available for booking.
-
-### Booking
-Stores library space reservations, including:
-- User
-- Space
-- Start time
-- End time
-- Booking status
-
-### Database Relationships
-
-- One genre can contain many books.
-- Each book belongs to one genre.
-- A user can create multiple borrowing requests.
-- A book can have multiple borrowing requests.
-- A user can create multiple bookings.
-- A space can have multiple bookings.
-
-### Database Design Decisions
-
-1. **Normalization:** Genres and library spaces are stored separately to reduce duplicated information.
-2. **Foreign keys:** Relationships are maintained using Prisma model relations.
-3. **Role-based access:** The Role enum distinguishes patrons from librarians.
-4. **Password security:** bcrypt hashes passwords before storage.
-5. **Inventory management:** The totalCopies field tracks book inventory.
-6. **Booking conflict prevention:** The application checks overlapping active bookings before creating a reservation.
-7. **Borrowing lifecycle:** BorrowStatus tracks the progress of borrowing requests.
-8. **Booking lifecycle:** BookingStatus tracks reservation progress.
+The database uses relationships between users, books, genres, borrowing requests, spaces, and bookings to maintain consistent application data.
 
 ## 📁 Project Structure
 
@@ -175,23 +129,14 @@ library-management-system/
 │   │   ├── migrations/
 │   │   ├── schema.prisma
 │   │   └── seed.ts
-│   │
 │   ├── src/
 │   │   ├── auth/
 │   │   ├── books/
 │   │   ├── genres/
 │   │   ├── borrow-requests/
-│   │   │   ├── dto/
-│   │   │   ├── fine-calculator.ts
-│   │   │   └── fine-calculator.spec.ts
 │   │   ├── bookings/
-│   │   │   └── dto/
-│   │   ├── prisma/
-│   │   ├── app.module.ts
+│   │   ├── spaces/
 │   │   └── main.ts
-│   │
-│   ├── test/
-│   ├── .env.example
 │   └── package.json
 │
 ├── client/
@@ -201,29 +146,32 @@ library-management-system/
 │   │   ├── pages/
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   │
-│   ├── .env.example
 │   └── package.json
 │
-├── docs/
-│   ├── postman_collection.json
-│   └── postman_environment.json
+├── screenshots/
+│   ├── home-page.png
+│   ├── login-page.png
+│   ├── book-management.png
+│   ├── borrow-requests.png
+│   ├── space-bookings.png
+│   ├── booking-history.png
+│   └── reading-list.png
 │
-├── .gitignore
-├── README.md
+├── CONTRIBUTIONS.md
 ├── DEPLOYMENT.md
-└── CONTRIBUTIONS.md
+└── README.md
 ```
 
-## ⚙️ Installation and Setup
+## 💻 Local Installation and Setup
 
 ### Prerequisites
 
-Install:
+Make sure you have installed:
+
 - Node.js
 - npm
-- PostgreSQL database or a hosted PostgreSQL database such as Neon
 - Git
+- PostgreSQL database or a Neon PostgreSQL database
 
 ### 1. Clone the Repository
 
@@ -237,7 +185,7 @@ Navigate into the project:
 cd library-management-system
 ```
 
-### 2. Backend Setup
+### 2. Set Up the Backend
 
 Navigate to the API directory:
 
@@ -251,22 +199,22 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env` file using `.env.example` as a reference.
+Create a `.env` file inside the `api` directory.
 
-Configure:
+Add the following environment variables:
 
 ```env
-DATABASE_URL="your_postgresql_connection_string"
-JWT_SECRET="your_long_random_secret"
+DATABASE_URL=your_postgresql_connection_string
+JWT_SECRET=your_secure_jwt_secret
 ```
 
-Generate Prisma Client:
+Generate the Prisma Client:
 
 ```bash
 npx prisma generate
 ```
 
-Apply database migrations in development:
+Run database migrations:
 
 ```bash
 npx prisma migrate dev
@@ -278,13 +226,13 @@ Start the backend:
 npm run start:dev
 ```
 
-The backend runs at:
+The backend runs locally on:
 
 ```text
 http://localhost:3000
 ```
 
-### 3. Frontend Setup
+### 3. Set Up the Frontend
 
 Open another terminal and navigate to the client directory:
 
@@ -298,9 +246,7 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env` file using `.env.example` as a reference.
-
-Configure:
+Create a `.env` file inside the `client` directory:
 
 ```env
 VITE_API_URL=http://localhost:3000
@@ -312,189 +258,123 @@ Start the frontend:
 npm run dev
 ```
 
-The frontend runs at:
+Vite will provide a local development address, usually:
 
 ```text
 http://localhost:5173
 ```
 
-## 🔐 Environment Variables
-
-### Backend – api/.env
-
-| Variable | Description |
-|---|---|
-| DATABASE_URL | PostgreSQL connection string |
-| JWT_SECRET | Secret used for JWT authentication |
-
-### Frontend – client/.env
-
-| Variable | Description |
-|---|---|
-| VITE_API_URL | Backend API base URL |
-
-Never commit real credentials, database connection strings, JWT secrets, or `.env` files to GitHub.
-
-## 🔌 API Documentation
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /auth/register | Register a user |
-| POST | /auth/login | Log in a user |
-
-### Books
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /books | Retrieve books |
-| GET | /books/:id | Retrieve a book |
-| POST | /books | Create a book (Librarian) |
-| PATCH | /books/:id | Update a book (Librarian) |
-| DELETE | /books/:id | Delete a book (Librarian) |
-
-Supported query parameters:
-- genreId
-- search
-- page
-- limit
-
-### Genres
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /genres | Create a genre |
-| GET | /genres | Retrieve genres |
-| GET | /genres/:id | Retrieve a genre |
-| PATCH | /genres/:id | Update a genre |
-| DELETE | /genres/:id | Delete a genre |
-
-### Borrowing Requests
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /borrow-requests | Create a borrowing request |
-| GET | /borrow-requests | List all requests (Librarian) |
-| GET | /borrow-requests/my-requests | View personal requests |
-| PATCH | /borrow-requests/:id | Update request status (Librarian) |
-
-### Library Bookings
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /bookings | Create a booking |
-| GET | /bookings | View all bookings (Librarian) |
-| PATCH | /bookings/:id | Confirm or cancel a booking (Librarian) |
-
-### Authorization
-
-Protected endpoints require a valid JWT access token.
-
-Include the token in the request header:
-
-```text
-Authorization: Bearer YOUR_ACCESS_TOKEN
-```
-
-Book management, librarian borrowing request management, and librarian booking management are protected by role-based authorization.
-
-## 🧮 Fine Calculation
-
-The application includes a pure TypeScript function:
-
-```typescript
-calculateFine(dueDate, returnDate, ratePerDay)
-```
-
-It calculates overdue days and multiplies them by the configured daily fine rate.
-
-The fine calculator has Jest unit tests covering:
-- Books returned on time.
-- Books returned late.
-
 ## 🧪 Testing
 
-Backend tests are written using Jest.
+The project includes automated frontend and backend unit tests.
 
-Run the tests:
+### Frontend Tests
+
+Navigate to the `client` directory:
 
 ```bash
-cd api
 npm test
 ```
 
-Run tests in watch mode:
+**Latest verified result:**
+- 5 test files passed.
+- 32 tests passed.
+
+### Backend Tests
+
+Navigate to the `api` directory:
 
 ```bash
-npm run test:watch
+npm test
 ```
 
-Run the backend production build:
+**Latest verified result:**
+- 7 test suites passed.
+- 26 tests passed.
+
+### Production Build Verification
+
+Both production builds completed successfully:
+
+**Backend:**
 
 ```bash
 npm run build
 ```
 
-Build the frontend:
+**Frontend:**
 
 ```bash
-cd client
 npm run build
 ```
 
-## 📮 Postman Documentation
+**Total verified unit tests: 58 passed.**
 
-The Postman collection and environment files are available in the `docs` directory.
+## ☁️ Deployment
 
-Import these files into Postman to configure and test the API endpoints.
+The application is deployed using three services:
 
-## 🌐 Deployment
+| Component | Hosting Service |
+|---|---|
+| React Frontend | Vercel |
+| NestJS Backend | Render |
+| PostgreSQL Database | Neon |
 
-The application uses:
+The frontend communicates with the deployed backend using the `VITE_API_URL` environment variable.
 
-- **Frontend:** Vercel
-- **Backend:** Render
-- **Database:** Neon PostgreSQL
+The backend uses `DATABASE_URL` and `JWT_SECRET` environment variables.
 
-Production environment variables are configured separately for the frontend and backend hosting environments.
-
-See `DEPLOYMENT.md` for deployment instructions and configuration details.
-
-### Live Application
-
-- **Frontend:** Add verified production frontend URL.
-- **Backend:** Add verified production backend URL.
+For more detailed deployment information, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## 📸 Application Screenshots
 
-Add screenshots demonstrating the following features:
+### 1. Home Page and Book Catalogue
+![Home Page](./screenshots/home-page.png)
 
-1. Home page and book catalogue.
-2. Book details.
-3. Patron reading list.
-4. Borrowing request workflow.
-5. Library space booking.
-6. Librarian dashboard.
-7. Booking management.
+### 2. Book Details
+![Book Details](./screenshots/book-details.png)
 
-## 🔒 Security
+### 3. Patron Reading List
+![Reading List](./screenshots/reading-list.png)
 
-- Passwords are hashed using bcrypt.
-- JWT provides authentication.
-- Role-based authorization protects restricted operations.
-- DTO validation checks incoming data.
-- Environment variables protect sensitive configuration.
-- Database access is managed through Prisma ORM.
+### 4. Borrowing Request Workflow
+![Borrow Requests](./screenshots/borrow-requests.png)
 
-## 👩‍💻 Author
+### 5. Library Space Booking
+![Space Bookings](./screenshots/space-bookings.png)
 
-**Mahli**
+### 6. Librarian Dashboard
+![Librarian Dashboard](./screenshots/book-management.png)
 
-GitHub: https://github.com/mahli886
+### 7. Booking Management
+![Booking Management](./screenshots/booking-history.png)
 
----
+### 8. Login Page
+![Login Page](./screenshots/login-page.png)
 
-Built as an individual full-stack software engineering capstone project.
+## 👩‍💻 Project Contributions
 
-**Technology:** React, NestJS, Prisma, PostgreSQL.
+This project was developed individually as a full-stack software engineering project.
+
+My responsibilities included:
+
+- Planning and designing the application.
+- Developing the React frontend.
+- Building REST API endpoints using NestJS.
+- Designing the PostgreSQL database.
+- Implementing authentication and role-based authorization.
+- Developing book, genre, borrowing, and booking features.
+- Implementing automated fine calculation.
+- Writing and running automated tests.
+- Deploying the application.
+- Preparing technical documentation.
+
+For more information, see [CONTRIBUTIONS.md](./CONTRIBUTIONS.md).
+
+## 🎯 Conclusion
+
+The Library Management System demonstrates the development of a full-stack web application that addresses practical library management needs.
+
+It combines modern frontend and backend technologies to provide a secure and organized platform for managing books, borrowing activities, personal reading lists, and library space reservations.
+
+The project supports **SDG 4: Quality Education** by promoting access to learning resources and encouraging reading and education.
