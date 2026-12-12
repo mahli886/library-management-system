@@ -1,19 +1,50 @@
-import { createContext, useContext, useEffect, useReducer } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useReducer,
+} from "react";
 
 const ReadingListContext = createContext(null);
 
+// Get the currently logged-in user's ID
+function getCurrentUserId() {
+  try {
+    const user = JSON.parse(localStorage.getItem("user"));
+    return user?.id ? String(user.id) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Load the reading list belonging to a specific user
+function loadReadingList(userId) {
+  if (!userId) return [];
+
+  try {
+    return (
+      JSON.parse(localStorage.getItem(`readingList_${userId}`)) || []
+    );
+  } catch {
+    return [];
+  }
+}
+
+const initialUserId = getCurrentUserId();
+
 const initialState = {
-  readingList: (() => {
-    try {
-      return JSON.parse(localStorage.getItem("readingList")) || [];
-    } catch {
-      return [];
-    }
-  })(),
+  userId: initialUserId,
+  readingList: loadReadingList(initialUserId),
 };
 
 function readingListReducer(state, action) {
   switch (action.type) {
+    case "LOAD_USER":
+      return {
+        userId: action.userId,
+        readingList: action.readingList,
+      };
+
     case "ADD_BOOK": {
       const exists = state.readingList.some(
         (book) => book.id === action.payload.id
@@ -52,12 +83,38 @@ export function ReadingListProvider({ children }) {
     initialState
   );
 
+  // Reload the reading list when the logged-in account changes
   useEffect(() => {
+    const handleAuthChange = () => {
+      const userId = getCurrentUserId();
+
+      dispatch({
+        type: "LOAD_USER",
+        userId,
+        readingList: loadReadingList(userId),
+      });
+    };
+
+    window.addEventListener("authChanged", handleAuthChange);
+
+    return () => {
+      window.removeEventListener("authChanged", handleAuthChange);
+    };
+  }, []);
+
+  // Save the list under the current user's unique key
+  useEffect(() => {
+    const currentUserId = getCurrentUserId();
+
+    if (!state.userId || state.userId !== currentUserId) {
+      return;
+    }
+
     localStorage.setItem(
-      "readingList",
+      `readingList_${state.userId}`,
       JSON.stringify(state.readingList)
     );
-  }, [state.readingList]);
+  }, [state]);
 
   const addBook = (book) => {
     dispatch({ type: "ADD_BOOK", payload: book });

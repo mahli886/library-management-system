@@ -43,6 +43,7 @@ function LoginPage() {
 
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('user', JSON.stringify(data.user));
+      window.dispatchEvent(new Event("authChanged"));
 
       if (data.user.role === 'LIBRARIAN') {
   navigate('/librarian');
