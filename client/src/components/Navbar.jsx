@@ -18,7 +18,7 @@ function Navbar() {
   };
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Main navigation">
       <Link to="/" className="navbar-brand">
         📚 My Library
       </Link>
@@ -28,17 +28,9 @@ function Navbar() {
 
         {user && isLibrarian ? (
           <>
-            <Link to="/librarian/borrow-requests">
-              Borrow Requests
-            </Link>
-
-            <Link to="/librarian/management">
-              Book & Genre Management
-            </Link>
-
-            <Link to="/librarian/space-bookings">
-              Space Bookings
-            </Link>
+            <Link to="/librarian/borrow-requests">Borrow Requests</Link>
+            <Link to="/librarian/management">Book & Genre Management</Link>
+            <Link to="/librarian/space-bookings">Space Bookings</Link>
           </>
         ) : (
           <>
@@ -46,7 +38,10 @@ function Navbar() {
 
             <Link to="/reading-list" className="reading-list-link">
               Reading List
-              <span className="reading-list-count">
+              <span
+                className="reading-list-count"
+                aria-label={`${readingList.length} books in reading list`}
+              >
                 {readingList.length}
               </span>
             </Link>
@@ -56,8 +51,7 @@ function Navbar() {
         {user ? (
           <>
             <span>Welcome, {user.name}</span>
-
-            <button onClick={handleLogout} className="logout-button">
+            <button type="button" onClick={handleLogout} className="logout-button">
               Logout
             </button>
           </>
