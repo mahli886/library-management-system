@@ -10,12 +10,42 @@ The application provides a digital platform for managing library resources, pers
 - **Backend API:** https://library-management-system-1-iov9.onrender.com
 - **GitHub Repository:** https://github.com/mahli886/library-management-system
 
-## 🌍 Sustainable Development Goal
+## 🌍 Sustainable Development Goals (SDG) Alignment
 
-This project supports **United Nations Sustainable Development Goal 4 (SDG 4): Quality Education**.
+The Library Management System contributes to the United Nations Sustainable Development Goals (SDGs) by improving access to educational resources, supporting inclusive learning opportunities, and making shared learning facilities easier to access and manage.
 
-It promotes access to learning resources through digital book management, reading lists, borrowing services, and library space reservations.
+### SDG 4: Quality Education
 
+**Goal:** Ensure inclusive and equitable quality education and promote lifelong learning opportunities for all.
+
+The project supports SDG 4 through:
+
+- **Digital Library Catalog:** Provides users with a searchable collection of books, making educational resources easier to discover.
+- **Reading Lists:** Allows users to organize and manage their personal reading interests, encouraging independent learning and continuous education.
+- **Borrowing Management:** Helps users request educational materials and enables librarians to manage borrowing activities.
+- **Learning Space Reservations:** Allows users to reserve library spaces for individual study and collaborative learning.
+- **Librarian Dashboard:** Helps library administrators organize educational resources and improve library operations.
+
+**Expected Impact:** The system makes library resources easier to discover, organize, and access, supporting independent learning and educational participation.
+
+### SDG 10: Reduced Inequalities
+
+**Goal:** Reduce inequality within and among countries.
+
+The project contributes to SDG 10 by:
+
+- Providing a centralized digital platform through which users can discover available library resources.
+- Supporting more organized and transparent borrowing and reservation processes.
+- Providing users with a consistent way to access library services without depending entirely on manual administrative processes.
+- Supporting fair management of shared learning spaces through booking conflict detection.
+
+**Expected Impact:** By making library services more organized and accessible, the system can help reduce barriers to accessing educational resources and shared learning facilities.
+
+### Overall Contribution
+
+The Library Management System demonstrates how technology can support inclusive education and improve access to shared learning resources.
+
+Its primary contribution is to **SDG 4 (Quality Education)**, while its improved access to educational resources and organized service delivery also supports **SDG 10 (Reduced Inequalities)**.
 ## ✨ Features
 
 ### 1. Authentication and Authorization
